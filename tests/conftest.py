@@ -3,12 +3,24 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 
+from sentinel.core import host
 from sentinel.core.models import ScannedDevice
 from sentinel.storage.sqlite import SqliteStore
 
 GATEWAY = "192.168.0.1"
 INTERNET = ("1.1.1.1", "8.8.8.8")
 START = datetime(2026, 9, 15, 21, 14, tzinfo=UTC)
+
+
+@pytest.fixture(autouse=True)
+def linux_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The suite describes the Linux defaults; macOS tests opt in with `macos_host`."""
+    monkeypatch.setattr(host, "is_macos", lambda: False)
+
+
+@pytest.fixture
+def macos_host(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(host, "is_macos", lambda: True)
 
 
 class FakeClock:

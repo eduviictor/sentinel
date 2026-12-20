@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>Label</key>
+	<string>com.eduviictor.sentinel-speedtest</string>
+	<key>ProgramArguments</key>
+	<array>
+		<string>@REPO@/.venv/bin/sentinel</string>
+		<string>speedtest</string>
+	</array>
+	<key>WorkingDirectory</key>
+	<string>@REPO@</string>
+	<key>StartCalendarInterval</key>
+	<array>
+		<dict><key>Hour</key><integer>0</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>3</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>6</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>9</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>12</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>15</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>18</integer><key>Minute</key><integer>17</integer></dict>
+		<dict><key>Hour</key><integer>21</integer><key>Minute</key><integer>17</integer></dict>
+	</array>
+	<key>StandardErrorPath</key>
+	<string>@HOME@/Library/Logs/sentinel.log</string>
+	<key>StandardOutPath</key>
+	<string>/dev/null</string>
+</dict>
+</plist>

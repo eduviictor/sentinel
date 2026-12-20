@@ -5,6 +5,8 @@ import subprocess
 from collections.abc import Sequence
 from concurrent.futures import ThreadPoolExecutor
 
+from sentinel.core import host
+
 log = logging.getLogger(__name__)
 
 REPLY_TIME = re.compile(r"time[=<]([\d.]+) ms")
@@ -15,16 +17,25 @@ def parse_rtt(output: str) -> float | None:
     return float(match.group(1)) if match else None
 
 
+MACOS_PING = "/sbin/ping"
+
+
 class PingProber:
     def __init__(self, timeout_s: int = 2, workers: int = 8, interface: str | None = None) -> None:
         self._timeout_s = timeout_s
         self._workers = workers
         self._through = ["-I", interface] if interface else []
 
+    def _command(self, target: str) -> list[str]:
+        if host.is_macos():
+            # macOS -W is in milliseconds, and its -I is a multicast option, not an interface pin.
+            return [MACOS_PING, "-n", "-c", "1", "-W", str(self._timeout_s * 1000), target]
+        return ["ping", "-n", "-c", "1", "-W", str(self._timeout_s), *self._through, target]
+
     def ping(self, target: str) -> float | None:
         try:
             result = subprocess.run(  # nosec B607
-                ["ping", "-n", "-c", "1", "-W", str(self._timeout_s), *self._through, target],
+                self._command(target),
                 capture_output=True,
                 text=True,
                 timeout=self._timeout_s + 3,

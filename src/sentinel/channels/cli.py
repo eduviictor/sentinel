@@ -38,7 +38,7 @@ from sentinel.speed.cloudflare import CloudflareSpeedTester
 from sentinel.storage.sqlite import SqliteStore
 from sentinel.system.link import InterfaceCounters
 from sentinel.system.network import interface_towards
-from sentinel.system.systemd import SystemdTimers
+from sentinel.system.systemd import timers
 
 SCOPE_TEXT = {Scope.HOME: "rede de casa", Scope.ISP: "operadora"}
 
@@ -405,7 +405,7 @@ def run_status(config: Config, store: SqliteStore, _: argparse.Namespace) -> int
     db_bytes = sum(path.stat().st_size for path in db_files if path.exists())
     vendors = vendors_download_path()
     downloaded = datetime.fromtimestamp(vendors.stat().st_mtime, UTC) if vendors.exists() else None
-    report = status(store, SystemdTimers(), clock=utc_now)
+    report = status(store, timers(), clock=utc_now)
     interface = interface_towards(config.gateway)
     print(
         format_status(report, db_bytes=db_bytes, vendors_downloaded=downloaded, interface=interface)
