@@ -587,7 +587,7 @@ def test_status_when_on_but_stuck():
 
 def test_main_status_runs(tmp_path, monkeypatch, capsys):
     configure(tmp_path, monkeypatch)
-    monkeypatch.setattr(cli, "SystemdTimers", lambda: type("T", (), {"active": lambda self: {}})())
+    monkeypatch.setattr(cli, "timers", lambda: type("T", (), {"active": lambda self: {}})())
     assert main(["status"]) == 0
     assert "DESLIGADA" in capsys.readouterr().out
 

@@ -1,4 +1,4 @@
-.PHONY: install lint fast check verify test install-timer uninstall-timer
+.PHONY: install lint fast check verify test install-timer uninstall-timer install-launchd uninstall-launchd
 
 install:
 	uv sync
@@ -55,3 +55,22 @@ uninstall-timer:
 	rm -f ~/.config/systemd/user/sentinel.service ~/.config/systemd/user/sentinel.timer
 	rm -f ~/.config/systemd/user/sentinel-speedtest.service ~/.config/systemd/user/sentinel-speedtest.timer
 	systemctl --user daemon-reload
+
+# macOS: the same schedule as the systemd timers, as launchd agents.
+install-launchd:
+	@test -f ~/.config/sentinel/config.toml || { echo "crie ~/.config/sentinel/config.toml antes (veja o README)" >&2; exit 1; }
+	@test -x .venv/bin/sentinel || { echo "rode make install antes" >&2; exit 1; }
+	mkdir -p ~/Library/LaunchAgents ~/Library/Logs
+	for unit in com.eduviictor.sentinel com.eduviictor.sentinel-speedtest; do \
+		sed -e "s#@REPO@#$(CURDIR)#g" -e "s#@HOME@#$$HOME#g" infra/launchd/$$unit.plist > ~/Library/LaunchAgents/$$unit.plist; \
+		launchctl bootout gui/$$(id -u)/$$unit 2>/dev/null; \
+		launchctl enable gui/$$(id -u)/$$unit; \
+		launchctl bootstrap gui/$$(id -u) ~/Library/LaunchAgents/$$unit.plist; \
+	done
+	launchctl list | grep sentinel
+
+uninstall-launchd:
+	-for unit in com.eduviictor.sentinel com.eduviictor.sentinel-speedtest; do \
+		launchctl bootout gui/$$(id -u)/$$unit; \
+		launchctl disable gui/$$(id -u)/$$unit; \
+	done
